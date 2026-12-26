@@ -2,12 +2,14 @@
 // Created by Admin on 2026/12/26.
 //
 #include <string>
-#include  <vector>
+#include <vector>
 #include <format>
 #include <chrono>
+#include <filesystem>
 #include <fstream>
 #include <string>
 #include <iterator>
+#include <filesystem>
 
 // split()
 // 分割字符串 rootString是输入字符串，splitSymbol是分割符号
@@ -27,30 +29,26 @@ std::vector<std::string> split(std::string rootSring,std::string splitSymbol) {
     result.push_back(rootSring.substr(start));
     return result;
 }
+
+//获取当前时间并以[%Y/%m/%d|%H:%M:%S]输出
 std::string getNowTime() {
     auto now = std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now());
     auto local_now = std::chrono::zoned_time{std::chrono::current_zone(), now};
-    std::string s = std::format("[{:%Y/%m/%d|%H:%M:%S}]", local_now);
+    std::string s = std::format("[{:%Y_%m_%d %H_%M_%S}]", local_now);
     return s;
 }
-//未验证
-void replace_in_file(const std::string& path,
-                     const std::string& from,
-                     const std::string& to) {
-    // 1. 读取整个文件
-    std::ifstream in(path);
-    std::string content((std::istreambuf_iterator<char>(in)),
-                         std::istreambuf_iterator<char>());
-    in.close();
 
-    // 2. 在内存中循环替换所有匹配项
-    size_t pos = 0;
-    while ((pos = content.find(from, pos)) != std::string::npos) {
-        content.replace(pos, from.length(), to);
-        pos += to.length();   // 避免重复替换同一位置
+//遍历某个目录并过滤出匹配项
+std::vector<std::filesystem::path> getFiles(std::filesystem::path sourcePath,std::string databaseAddress) {
+    auto fileNameString = databaseAddress;
+    // if (filesystem::exists(fileName)) {throw NotFoundIndex() ;}
+    std::replace(fileNameString.begin(), fileNameString.end(), '\\', '.');
+    std::vector<std::filesystem::path> matched;
+    for (const auto& entry : std::filesystem::directory_iterator(sourcePath)) {
+        const std::string name = entry.path().filename().string();
+        if (name.rfind(fileNameString, 0) == 0) {   // 判断是否以 prefix 开头
+            matched.push_back(entry.path());
+        }
     }
-
-    // 3. 写回文件
-    std::ofstream out(path);
-    out << content;
+    return matched;
 }

@@ -25,3 +25,6 @@ struct IllegalData : public std::exception {
 struct UnknowError : public std::exception {
     const char * what () const throw () override {return "UnknowError!";}
 };
+struct CreateIOError : public std::exception {
+    const char * what () const throw () override {return "Could create new file!";}
+};
