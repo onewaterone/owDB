@@ -12,12 +12,12 @@
 
 //库
 using namespace std;
+
+bool g_funFlag;
 // g_DATABASE_PATH -> 数据库的存储位置
 // g_DATABASE_PATH -> const string
-const string g_DATABASE_PATH="database";
-const string g_DB_INFO="info";
-bool g_funFlag;
-
+const std::string g_DATABASE_PATH="database";
+const std::string g_DB_INFO="info";
 //TODO:添加元信息记录，包括权限管理。
 
 //  makeInfo()
@@ -80,10 +80,9 @@ void infoWrite(string info) {
 void infoRemove(string databaseAddress) {
     filesystem::path fileName=g_DB_INFO;
     auto file=getFiles(fileName,databaseAddress);
-    cout<<databaseAddress<<endl;
-    cout<<file.size()<<endl;
-    cout<<file[0]<<endl;
-    filesystem::remove(file[0]);
+    for (int i=0;i<file.size();i++) {
+        filesystem::remove(file[i]);
+    }
 }
 
 //databaseName (string) -> createDatabase() -> bool

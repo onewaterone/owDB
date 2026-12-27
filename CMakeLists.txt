@@ -5,4 +5,6 @@ set(CMAKE_CXX_STANDARD 20)
 
 add_executable(main.cpp
         ThrowType.h
-        UsefulFuncation.h)
+        UsefulFuncation.h
+        Define.h
+        Define.h)

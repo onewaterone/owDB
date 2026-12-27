@@ -11,6 +11,7 @@
 #include <iterator>
 #include <filesystem>
 
+
 // split()
 // 分割字符串 rootString是输入字符串，splitSymbol是分割符号
 // 如rootString="12 23 34",splitSymbol=" " -> split() -> "12","23","34"
@@ -38,17 +39,52 @@ std::string getNowTime() {
     return s;
 }
 
+//log format: [time][ERROR](ModleName):msg
+void info(std::string msg,std::string modleName) {
+    std::cout<<std::format("[{}][INFO]({}):{}",getNowTime(),modleName,msg)<< std::endl;
+}
+void warn(std::string msg,std::string modleName) {
+    std::cout<<std::format("[{}][WARN]({}):{}",getNowTime(),modleName,msg)<<std::endl;
+}
+void error(std::string msg,std::string modleName) {
+    std::cout<<std::format("[{}][ERROR]({}):{}",getNowTime(),modleName,msg)<<std::endl;
+}
+
+
+
+//列出目录下的所有文件
+//dir 目录位置
+// recursive 是否启用递归
+std::vector<std::filesystem::path> listFiles(std::filesystem::path dir, bool recursive = false) {
+    std::vector<std::filesystem::path> result;
+    if (!std::filesystem::exists(dir) || !std::filesystem::is_directory(dir)) return result;
+
+    if (recursive) {
+        for (const auto& e : std::filesystem::recursive_directory_iterator(dir))
+            if (e.is_regular_file()) result.push_back(e.path());
+    } else {
+        for (const auto& e : std::filesystem::directory_iterator(dir))
+            if (e.is_regular_file()) result.push_back(e.path());
+    }
+    return result;
+}
+
 //遍历某个目录并过滤出匹配项
-std::vector<std::filesystem::path> getFiles(std::filesystem::path sourcePath,std::string databaseAddress) {
-    auto fileNameString = databaseAddress;
-    // if (filesystem::exists(fileName)) {throw NotFoundIndex() ;}
-    std::replace(fileNameString.begin(), fileNameString.end(), '\\', '.');
-    std::vector<std::filesystem::path> matched;
-    for (const auto& entry : std::filesystem::directory_iterator(sourcePath)) {
-        const std::string name = entry.path().filename().string();
-        if (name.rfind(fileNameString, 0) == 0) {   // 判断是否以 prefix 开头
-            matched.push_back(entry.path());
+std::vector<std::string> getFiles(std::filesystem::path sourcePath,std::string databaseAddress) {
+    std::replace(databaseAddress.begin(), databaseAddress.end(), '\\', '.');
+    std::vector<std::filesystem::path> listFile=listFiles(sourcePath);
+    std::string infoName=std::format("{}\\[{}]",sourcePath.string(),databaseAddress);
+    //info(infoName,"getFiles");
+    uint8_t infoNameLength=infoName.size();
+    std::vector<std::string> returnFileName;
+    for (int i=0;i<listFile.size();i++) {
+        std::string fileName=listFile[i].string();
+        info(infoName,"getFiles:infoName");
+        info(fileName,"getFiles:fileName");
+        info(fileName.substr(0,infoNameLength),"getFiles:if");
+        if (fileName.substr(0,infoNameLength)==infoName) {
+            returnFileName.push_back(fileName);
         }
     }
-    return matched;
+    return returnFileName;
 }
