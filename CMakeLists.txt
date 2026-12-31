@@ -1,3 +1,4 @@
+cmake_minimum_required(VERSION 4.5)
 project("owDB")
 
 set(BINARY_DIR ${CMAKE_CURRENT_SOURCE_DIR}/bin)
