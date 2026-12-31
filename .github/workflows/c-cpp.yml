@@ -42,6 +42,6 @@ jobs:
     - name: Test Project
       run: |
         ls
-        cd build_${{ matrix.name }}
+        cd build_${{ matrix.name }}/build
         ls
         ./owDB
