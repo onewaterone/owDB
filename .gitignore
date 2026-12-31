@@ -6,3 +6,6 @@ bin/
 CMakeFiles/
 libowDBcoreFuncation.a
 cmake-build-debug/
+CMakeCache.txt
+cmake_install.cmake
+cmake-build-debug/
