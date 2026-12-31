@@ -6,8 +6,8 @@
 #include <format>
 
 // Errors define
-#include "ThrowType.h"
-#include "UsefulFuncation.h"
+#include "lib/ThrowType.h"
+#include "lib/UsefulFuncation.h"
 //SCHOOL: School clear high online option list
 
 //库
