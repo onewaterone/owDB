@@ -3,3 +3,5 @@ database/
 info/
 build/
 bin/
+CMakeFiles/
+libowDBcoreFuncation.a
