@@ -2,6 +2,8 @@
 // Created by Admin on 2026/12/31.
 //
 #include "lib/Core.cpp"
+#include "lib/httplib.h"
+#include "lib/json.hpp"
 int main(){
     createDatabase("test");
     createIndex("test","a","{213123}\n{213123}");

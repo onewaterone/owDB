@@ -18,8 +18,27 @@ add_library(owDBcoreFuncation STATIC
     ${SOURCE_DIR}/lib/Core.cpp
 )
 
+include(FetchContent)
+
+FetchContent_Declare(json
+        GIT_REPOSITORY https://github.com/nlohmann/json.git
+        GIT_TAG v3.11.3
+)
+FetchContent_MakeAvailable(json)     # 提供 nlohmann_json::nlohmann_json
+
+FetchContent_Declare(httplib
+        GIT_REPOSITORY https://github.com/yhirose/cpp-httplib.git
+        GIT_TAG v0.15.3
+)
+FetchContent_MakeAvailable(httplib)  # 提供 httplib::httplib（自带依赖传播）
+
+
 add_executable(owDB
         ${SOURCE_DIR}/main.cpp
+)
+target_link_libraries(owDB PRIVATE
+        nlohmann_json::nlohmann_json
+        httplib::httplib
 )
 target_link_libraries(owDB owDBcoreFuncation)
 
