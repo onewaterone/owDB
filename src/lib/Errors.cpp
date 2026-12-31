@@ -1,4 +1,3 @@
-#pragma once
 #include <exception>
 //
 // Created by Admin on 2026/12/26.
