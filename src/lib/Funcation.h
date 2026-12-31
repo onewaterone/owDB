@@ -83,14 +83,14 @@ std::vector<std::filesystem::path> listFiles(std::filesystem::path dir, bool rec
 
 //遍历某个目录并过滤出匹配项
 std::vector<std::string> getFiles(std::filesystem::path sourcePath,std::string databaseAddress) {
-    std::replace(databaseAddress.begin(), databaseAddress.end(), '\\', '.');
+    std::replace(databaseAddress.begin(), databaseAddress.end(), '/', '.');
     std::vector<std::filesystem::path> listFile=listFiles(sourcePath);
-    std::string infoName=std::format("{}\\[{}]",sourcePath.string(),databaseAddress);
+    std::string infoName=std::format("{}/[{}]",sourcePath.generic_string(),databaseAddress);
     //info(infoName,"getFiles");
     uint8_t infoNameLength=infoName.size();
     std::vector<std::string> returnFileName;
     for (int i=0;i<listFile.size();i++) {
-        std::string fileName=listFile[i].string();
+        std::string fileName=listFile[i].generic_string();
         info(infoName,"getFiles:infoName");
         info(fileName,"getFiles:fileName");
         info(fileName.substr(0,infoNameLength),"getFiles:if");

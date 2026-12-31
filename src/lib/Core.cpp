@@ -6,8 +6,8 @@
 #include <format>
 
 // include
-#include "Funcation.cpp"
-#include "Errors.cpp"
+#include "Funcation.h"
+#include "Errors.h"
 //SCHOOL: School clear high online option list
 
 //库
@@ -42,7 +42,7 @@ string makeInfo(
     if (isIndex) {
         if (databaseIndex!=".") {
             fileName.append(databaseIndex);
-            auto fileNameString = fileName.string();
+            auto fileNameString = fileName.generic_string();
             // if (filesystem::exists(fileName)) {throw NotFoundIndex() ;}
             size_t pos = 0;
             while ((pos = fileNameString.find("\\", pos)) != std::string::npos) {
@@ -51,10 +51,10 @@ string makeInfo(
             }
             databaseAddress=format("[{}]-{}-{}",fileNameString,userId,getNowTime());
         }else {
-            // throw IllegalData();
+            throw IllegalData();
         }
     }else {
-        auto fileNameString = fileName.string();
+        auto fileNameString = fileName.generic_string();
         size_t pos = 0;
         while ((pos = fileNameString.find("\\", pos)) != std::string::npos) {
             fileNameString.replace(pos, 1, ".");
@@ -120,10 +120,7 @@ void createIndex(string databaseName,string indexName,string indexValue/*, strin
     fileName.append(indexName);
     if (filesystem::exists(fileName) && !writeLock) {throw WriteLock() ;}
     ofstream fn(fileName.c_str());
-    //ofstream uf(userFile.c_str(),ios::app);
-    //auto index = fstream(fileName);
     fn << indexValue;//多行合一
-    //uf << user
     fn.close();
     infoWrite(makeInfo(true,"root",databaseName,indexName));
 }
@@ -136,7 +133,7 @@ vector<string> readIndex(string databaseName,string indexName) {
     filesystem::path fileName=g_DATABASE_PATH;
     fileName.append(databaseName);
     fileName.append(indexName);
-    // if (!filesystem::exists(fileName)) {throw NotFoundIndex();}
+    if (!filesystem::exists(fileName)) {throw NotFoundIndex();}
     fstream fls(fileName.c_str());
     vector<string> file;
     for (std::string line; std::getline(fls, line); ) {
@@ -154,6 +151,6 @@ void removeIndex(string databaseName,string indexName) {
     fileName.append(databaseName);
     fileName.append(indexName);
     remove(fileName);
-    infoRemove(fileName.string());
+    infoRemove(fileName.generic_string());
 }
 

@@ -11,13 +11,30 @@ jobs:
 
     runs-on: ubuntu-latest
 
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - compiler: g++
+            name: gnu
+          - compiler: clang++
+            name: llvm
+
     steps:
-    - uses: actions/checkout@v4
-    - name: configure
-      run: ./configure
-    - name: make
-      run: make
-    - name: make check
-      run: make check
-    - name: make distcheck
-      run: make distcheck
+    - name: Ubuntu latest build info
+      run: |
+        uname -a
+         ${{ matrix.compiler }} --version
+        cmake --version
+        ninja --version
+
+
+    - name: Pull repo
+      uses: actions/checkout@v4
+
+    - name: Build Project
+      uses: threeal/cmake-action@v2.1.0
+      with:
+        generator: Ninja
+        cxx-compiler:  ${{ matrix.compiler }}
+        build-dir: build_${{ matrix.name }}
