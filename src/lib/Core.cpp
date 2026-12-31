@@ -45,7 +45,7 @@ string makeInfo(
             auto fileNameString = fileName.generic_string();
             // if (filesystem::exists(fileName)) {throw NotFoundIndex() ;}
             size_t pos = 0;
-            while ((pos = fileNameString.find("\\", pos)) != std::string::npos) {
+            while ((pos = fileNameString.find("/", pos)) != std::string::npos) {
                 fileNameString.replace(pos, 1, ".");
                 pos += 1;          // 关键：跳过已替换的部分，避免死循环
             }
@@ -56,7 +56,7 @@ string makeInfo(
     }else {
         auto fileNameString = fileName.generic_string();
         size_t pos = 0;
-        while ((pos = fileNameString.find("\\", pos)) != std::string::npos) {
+        while ((pos = fileNameString.find("/", pos)) != std::string::npos) {
             fileNameString.replace(pos, 1, ".");
             pos += 1;          // 关键：跳过已替换的部分，避免死循环
         }
@@ -74,7 +74,7 @@ void infoWrite(string info) {
     filesystem::create_directories(fileName);
     fileName.append(info);
     cout<<fileName<<endl;
-    std::ofstream out(fileName.c_str());
+    std::ofstream out{fileName, std::ios::out | std::ios::binary | std::ios::trunc};
     if (!out){throw CreateIOError();}
 }
 void infoRemove(string databaseAddress) {
