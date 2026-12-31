@@ -38,3 +38,9 @@ jobs:
         generator: Ninja
         cxx-compiler:  ${{ matrix.compiler }}
         build-dir: build_${{ matrix.name }}
+
+    - name: Test Project
+      run: |
+        ls
+        cd build_${{ matrix.name }}
+        ./owDB
