@@ -1,90 +1,159 @@
-//  添加一些关于字符串的操作函数
-// Created by Admin on 2026/12/26.
-//
-#include <string>
-#include <vector>
-#include <format>
-#include <chrono>
-#include <filesystem>
-#include <fstream>
-#include <string>
-#include <iterator>
-#include <filesystem>
 #include <iostream>
+#include <fstream>
+#include <vector>
+#include <filesystem>
+#include <string>
+#include <format>
 
-// split()
-// 分割字符串 rootString是输入字符串，splitSymbol是分割符号
-// 如rootString="12 23 34",splitSymbol=" " -> split() -> "12","23","34"
-std::vector<std::string> split(std::string rootSring,std::string splitSymbol) {
-    std::vector<std::string> result;
-    if (splitSymbol.empty()) {
-        result.push_back(rootSring);
-        return result;
-    }
-    size_t start = 0;
-    size_t pos;
-    while ((pos = rootSring.find(splitSymbol, start)) != std::string::npos) {
-        result.push_back(rootSring.substr(start, pos - start));
-        start = pos + splitSymbol.length();
-    }
-    result.push_back(rootSring.substr(start));
-    return result;
-}
+// include
+#include "Funcation.cpp"
+#include "Errors.cpp"
+//SCHOOL: School clear high online option list
 
-//获取当前时间并以[%Y/%m/%d|%H:%M:%S]输出
-std::string getNowTime() {
-    auto now = std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now());
-    auto local_now = std::chrono::zoned_time{std::chrono::current_zone(), now};
-    std::string s = std::format("[{:%Y_%m_%d %H_%M_%S}]", local_now);
-    return s;
-}
+//库
+using namespace std;
 
-//log format: [time][ERROR](ModleName):msg
-void info(std::string msg,std::string modleName) {
-    std::cout<<std::format("[{}][INFO]({}):{}",getNowTime(),modleName,msg)<< std::endl;
-}
-void warn(std::string msg,std::string modleName) {
-    std::cout<<std::format("[{}][WARN]({}):{}",getNowTime(),modleName,msg)<<std::endl;
-}
-void error(std::string msg,std::string modleName) {
-    std::cout<<std::format("[{}][ERROR]({}):{}",getNowTime(),modleName,msg)<<std::endl;
-}
+bool g_funFlag;
+// g_DATABASE_PATH -> 数据库的存储位置
+// g_DATABASE_PATH -> const string
+const std::string g_DATABASE_PATH="database";
+const std::string g_DB_INFO="info";
 
 
-
-//列出目录下的所有文件
-//dir 目录位置
-// recursive 是否启用递归
-std::vector<std::filesystem::path> listFiles(std::filesystem::path dir, bool recursive = false) {
-    std::vector<std::filesystem::path> result;
-    if (!std::filesystem::exists(dir) || !std::filesystem::is_directory(dir)) return result;
-
-    if (recursive) {
-        for (const auto& e : std::filesystem::recursive_directory_iterator(dir))
-            if (e.is_regular_file()) result.push_back(e.path());
-    } else {
-        for (const auto& e : std::filesystem::directory_iterator(dir))
-            if (e.is_regular_file()) result.push_back(e.path());
-    }
-    return result;
-}
-
-//遍历某个目录并过滤出匹配项
-std::vector<std::string> getFiles(std::filesystem::path sourcePath,std::string databaseAddress) {
-    std::replace(databaseAddress.begin(), databaseAddress.end(), '\\', '.');
-    std::vector<std::filesystem::path> listFile=listFiles(sourcePath);
-    std::string infoName=std::format("{}\\[{}]",sourcePath.string(),databaseAddress);
-    //info(infoName,"getFiles");
-    uint8_t infoNameLength=infoName.size();
-    std::vector<std::string> returnFileName;
-    for (int i=0;i<listFile.size();i++) {
-        std::string fileName=listFile[i].string();
-        info(infoName,"getFiles:infoName");
-        info(fileName,"getFiles:fileName");
-        info(fileName.substr(0,infoNameLength),"getFiles:if");
-        if (fileName.substr(0,infoNameLength)==infoName) {
-            returnFileName.push_back(fileName);
+//  makeInfo()
+//  生成对应格式的字符串
+//  [参数]
+//  bool isIndex            是否为项
+//  string userId
+//  string databaseName     数据库名
+//  string databaseIndex    项名 *当isIndex=true时该项应为“.”
+//  [格式]
+// *format: databaseAddress-userId-time 格式
+string makeInfo(
+    bool isIndex,   //是否为项
+    string userId,
+    string databaseName,    //
+    string databaseIndex=".")
+{
+    filesystem::path fileName=g_DATABASE_PATH;
+    fileName.append(databaseName);
+    string databaseAddress="*";
+    // if (!filesystem::exists(fileName)) {throw NotFoundDatabase();}
+    if (isIndex) {
+        if (databaseIndex!=".") {
+            fileName.append(databaseIndex);
+            auto fileNameString = fileName.string();
+            // if (filesystem::exists(fileName)) {throw NotFoundIndex() ;}
+            size_t pos = 0;
+            while ((pos = fileNameString.find("\\", pos)) != std::string::npos) {
+                fileNameString.replace(pos, 1, ".");
+                pos += 1;          // 关键：跳过已替换的部分，避免死循环
+            }
+            databaseAddress=format("[{}]-{}-{}",fileNameString,userId,getNowTime());
+        }else {
+            // throw IllegalData();
         }
+    }else {
+        auto fileNameString = fileName.string();
+        size_t pos = 0;
+        while ((pos = fileNameString.find("\\", pos)) != std::string::npos) {
+            fileNameString.replace(pos, 1, ".");
+            pos += 1;          // 关键：跳过已替换的部分，避免死循环
+        }
+        databaseAddress=format("[{}]-{}-{}",fileNameString,userId,getNowTime());
     }
-    return returnFileName;
+    if (databaseAddress=="*"){throw UnknowError();}
+    return databaseAddress;
 }
+
+//  infoWrite
+//  写入元数据
+//  string info makeInfo()返回的值
+void infoWrite(string info) {
+    filesystem::path fileName=g_DB_INFO;
+    filesystem::create_directories(fileName);
+    fileName.append(info);
+    cout<<fileName<<endl;
+    std::ofstream out(fileName.c_str());
+    if (!out){throw CreateIOError();}
+}
+void infoRemove(string databaseAddress) {
+    filesystem::path fileName=g_DB_INFO;
+    auto file=getFiles(fileName,databaseAddress);
+    for (int i=0;i<file.size();i++) {
+        filesystem::remove(file[i]);
+    }
+}
+
+//databaseName (string) -> createDatabase() -> bool
+//创建一个数据库
+//databaseName为数据库名称
+void createDatabase(string databaseName) {
+    filesystem::path fileName=g_DATABASE_PATH;;
+    fileName.append(databaseName);
+    bool exisitFile=filesystem::exists(fileName);
+    // if (exisitFile) {throw ExisitDatabase();}
+    filesystem::create_directories(fileName);
+    infoWrite(makeInfo(false,"root",databaseName));
+}
+
+//databaseName (string) -> removeDatabase() -> bool
+//移除一个数据库
+//databaseName为数据库名称
+int removeDatabase(string databaseName) {
+    filesystem::path fileName=g_DATABASE_PATH;
+    fileName.append(databaseName);
+    int removeIndex = filesystem::remove_all(fileName);
+    filesystem::remove(fileName);
+    return removeIndex;
+}
+
+// string(databaseName ,indexName ,indexValue),bool(onlyWrite) -> createIndex() -> int
+// 新建一个项
+//* 当使用readIndex()时 ：
+//indexValue="k\nk2" 则readIndex()->['k','k2']
+void createIndex(string databaseName,string indexName,string indexValue/*, string user */,bool writeLock=true) {
+    filesystem::path fileName=g_DATABASE_PATH;
+    filesystem::path userFile=g_DB_INFO;
+    fileName.append(databaseName);
+    if (!filesystem::exists(fileName)) {throw NotFoundDatabase();}
+    fileName.append(indexName);
+    if (filesystem::exists(fileName) && !writeLock) {throw WriteLock() ;}
+    ofstream fn(fileName.c_str());
+    //ofstream uf(userFile.c_str(),ios::app);
+    //auto index = fstream(fileName);
+    fn << indexValue;//多行合一
+    //uf << user
+    fn.close();
+    infoWrite(makeInfo(true,"root",databaseName,indexName));
+}
+
+bool g_flag=false;
+
+//读取一个项的值
+//readIndex()-> vector<string>
+vector<string> readIndex(string databaseName,string indexName) {
+    filesystem::path fileName=g_DATABASE_PATH;
+    fileName.append(databaseName);
+    fileName.append(indexName);
+    // if (!filesystem::exists(fileName)) {throw NotFoundIndex();}
+    fstream fls(fileName.c_str());
+    vector<string> file;
+    for (std::string line; std::getline(fls, line); ) {
+        file.push_back(std::move(line));   // move 避免拷贝
+    }
+    return file;
+}
+
+//  string(databaseName ,indexName) -> removeIndex
+//  删除数据库中的一项
+//  databaseName为数据库名
+//  indexName为项名
+void removeIndex(string databaseName,string indexName) {
+    filesystem::path fileName=g_DATABASE_PATH;
+    fileName.append(databaseName);
+    fileName.append(indexName);
+    remove(fileName);
+    infoRemove(fileName.string());
+}
+
