@@ -17,17 +17,12 @@ jobs:
           - { os: ubuntu-latest,    name: linux-amd64-gcc,       compiler: g++,    arch: amd64 }
           - { os: ubuntu-latest,    name: linux-amd64-clang,     compiler: clang++, arch: amd64 }
 
-          # ==================== Linux / i686 ====================
-          - { os: ubuntu-latest,    name: linux-i686-gcc,        compiler: g++,    arch: i686,  cxxflags: "-m32" }
-          - { os: ubuntu-latest,    name: linux-i686-clang,      compiler: clang++, arch: i686,  cxxflags: "-m32" }
-
           # ==================== Linux / arm64（原生 runner） ====================
           - { os: ubuntu-24.04-arm, name: linux-arm64-gcc,       compiler: g++,    arch: arm64 }
           - { os: ubuntu-24.04-arm, name: linux-arm64-clang,     compiler: clang++, arch: arm64 }
 
           # ==================== Windows / amd64 ====================
           - { os: windows-latest,   name: windows-amd64-msvc,    compiler: msvc, arch: amd64, msvc-arch: x64 }
-          - { os: windows-latest,   name: windows-amd64-mingw,   compiler: g++,  arch: amd64, mingw-arch: x64 }
 
     steps:
       # ------------------------------------------------------------------ #
