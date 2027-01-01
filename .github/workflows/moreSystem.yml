@@ -38,12 +38,6 @@ jobs:
         with:
           arch: ${{ matrix.msvc-arch }}
 
-      - name: 配置 MinGW
-        if: matrix.compiler == 'g++'
-        uses: egor-tensin/setup-mingw@v2
-        with:
-          platform: ${{ matrix.mingw-arch }}
-
       # ------------------------------------------------------------------ #
       - name: Build info (Linux)
         if: runner.os == 'Linux'
