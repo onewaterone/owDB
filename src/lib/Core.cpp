@@ -92,7 +92,7 @@ void createDatabase(string databaseName) {
     filesystem::path fileName=g_DATABASE_PATH;;
     fileName.append(databaseName);
     bool exisitFile=filesystem::exists(fileName);
-    // if (exisitFile) {throw ExisitDatabase();}
+    if (exisitFile) {throw ExisitDatabase();}
     filesystem::create_directories(fileName);
     infoWrite(makeInfo(false,"root",databaseName));
 }

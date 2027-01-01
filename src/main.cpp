@@ -1,21 +1,40 @@
 //
 // Created by Admin on 2026/12/31.
 //
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
 #include "lib/Core.cpp"
 #include "lib/httplib.h"
 #include "lib/json.hpp"
+std::atomic<bool> g_running{true};
+const std::string token="123456";
 int main(){
-    createDatabase("test");
-    createIndex("test","a","{213123}\n{213123}");
-    createIndex("test","a1","{21sasd3123}\n{213123}");
-    vector<string> file=readIndex("test","a");
-    vector<string> file2=readIndex("test","a1");
-    for (int i=0;i<file.size();i++) {
-        info(file[i]);
-    }
-    for (int i=0;i<file2.size();i++) {
-        info(file2[i]);
-    }
-    readIndex("test","a");
-    removeIndex("test","a1");
+    httplib::Server server;
+    server.Post("/api/cdb",[](const httplib::Request& req, httplib::Response& res) {
+        info("/api/cdb");
+        auto json = nlohmann::json::parse(req.body);
+        std::string name = json["name"];
+        bool ok=true;
+        try {createDatabase(name);}catch (ExisitDatabase()){ok=false;}
+        if (ok) {
+            res.set_content(R"({"status":"ok"})", "application/json");
+        }else {
+            res.set_content(R"({"status":"failed"})", "application/json");
+        }
+    });
+
+    server.Post("/api/stop", [](const httplib::Request&, httplib::Response& res) {
+        info("/api/stop");
+        g_running = false;
+        res.set_content(R"({"status":"stopping"})", "application/json");
+    });
+
+    std::thread control_loop([]{
+        while (g_running) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        }
+    });
+
+    server.listen("0.0.0.0", 8080); // 阻塞，直到服务停止
+    control_loop.join();
 }
