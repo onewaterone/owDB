@@ -52,13 +52,13 @@ void info(std::string msg,std::string modleName="Undefine") {
 
 //msg 消息
 //modleName 模块信息 默认为"Undefine"
-void warn(std::string msg,std::string modleName) {
+void warn(std::string msg,std::string modleName="Undefine") {
     std::cout<<std::format("[{}][WARN]({}):{}",getNowTime(),modleName,msg)<<std::endl;
 }
 
 //msg 消息
 //modleName 模块信息 默认为"Undefine"
-void error(std::string msg,std::string modleName) {
+void error(std::string msg,std::string modleName="Undefine") {
     std::cout<<std::format("[{}][ERROR]({}):{}",getNowTime(),modleName,msg)<<std::endl;
 }
 
