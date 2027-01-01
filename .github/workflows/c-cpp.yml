@@ -16,7 +16,7 @@ jobs:
       matrix:
         include:
           # ==================== Linux / amd64 ====================
-          - { os: ubuntu-latest,    name: linux-amd64-gcc,       compiler: g++,    arch: amd64 }
+          - { os: ubuntu-latest,    name: linux-amd64-gcc,       compiler: g++,    arch: amd64}
           - { os: ubuntu-latest,    name: linux-amd64-clang,     compiler: clang++, arch: amd64 }
 
           # ==================== Linux / arm64（原生 runner） ====================
@@ -24,7 +24,7 @@ jobs:
           - { os: ubuntu-24.04-arm, name: linux-arm64-clang,     compiler: clang++, arch: arm64 }
 
           # ==================== Windows / amd64 ====================
-          - { os: windows-latest,   name: windows-amd64-msvc,    compiler: msvc, arch: amd64, msvc-arch: x64 }
+          - { os: windows-latest,   name: windows-amd64-msvc,    compiler: msvc, arch: amd64, msvc-arch: x64 ,filename: .exe}
 
     steps:
       # ------------------------------------------------------------------ #
@@ -81,8 +81,8 @@ jobs:
           draft: false
           prerelease: true
           files: |
-            owDBserver-${{ github.ref_name }}-${{ matrix.name }}-${{ matrix.name }}
-            owDBclient-${{ github.ref_name }}-${{ matrix.name }}-${{ matrix.name }}
+            owDBserver-${{ github.ref_name }}-${{ matrix.name }}${{ matrix.filename }}
+            owDBclient-${{ github.ref_name }}-${{ matrix.name }}${{ matrix.filename }}
 
 
 
