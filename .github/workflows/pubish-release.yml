@@ -3,7 +3,7 @@ name: Project Release Building
 on:
   push:
     tags:
-      - "*v"
+      - "v*"
 jobs:
   build:
 
