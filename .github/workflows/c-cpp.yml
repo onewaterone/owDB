@@ -24,7 +24,7 @@ jobs:
           - { os: ubuntu-24.04-arm, name: linux-arm64-clang,     compiler: clang++, arch: arm64 }
 
           # ==================== Windows / amd64 ====================
-          - { os: windows-latest,   name: windows-amd64-msvc,    compiler: msvc, arch: amd64, msvc-arch: x64 ,filename: .exe}
+          - { os: windows-latest,   name: windows-amd64-msvc,    compiler: msvc, arch: amd64, msvc-arch: x64}
 
     steps:
       # ------------------------------------------------------------------ #
@@ -63,7 +63,8 @@ jobs:
           cxx-compiler: ${{ matrix.compiler == 'msvc' && 'cl' || matrix.compiler }}
           build-dir: build_${{ matrix.name }}
 
-      - name: Make Release
+      - name: Make Release(Linux)
+        if: runner.os == 'Linux'
         run: |
           ls
           cd build_${{ matrix.name }}/build
@@ -71,6 +72,16 @@ jobs:
           mv owDBServer ../../owDBserver-${{ github.ref_name }}-${{ matrix.name }}
           mv owDBClient ../../owDBclient-${{ github.ref_name }}-${{ matrix.name }}
 
+      - name: Make Release(Windwos)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          ls
+          cd build_${{ matrix.name }}/build
+          ls
+          mv owDBServer.exe ../../owDBserver-${{ github.ref_name }}-${{ matrix.name }}.exe
+          mv owDBClient.exe ../../owDBclient-${{ github.ref_name }}-${{ matrix.name }}.exe
+          
 
       - name: Create Release and Upload Release Asset
         uses: softprops/action-gh-release@v1
@@ -81,8 +92,8 @@ jobs:
           draft: false
           prerelease: true
           files: |
-            owDBserver-${{ github.ref_name }}-${{ matrix.name }}${{ matrix.filename }}
-            owDBclient-${{ github.ref_name }}-${{ matrix.name }}${{ matrix.filename }}
+            *owDBserver-${{ github.ref_name }}-${{ matrix.name }}*
+            *owDBclient-${{ github.ref_name }}-${{ matrix.name }}*
 
 
 
