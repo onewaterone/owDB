@@ -41,8 +41,8 @@ jobs:
           ls
           cd build_${{ matrix.name }}/build
           ls
-          mv owDBServer owDBserver-${{ github.ref }}-${{ matrix.name }}-amd64-linux
-          mv owDBClient owDBclient-${{ github.ref }}-${{ matrix.name }}-amd64-linux
+          mv owDBServer ../../owDBserver-${{ github.ref_name }}-${{ matrix.name }}-amd64-linux
+          mv owDBClient ../../owDBclient-${{ github.ref_name }}-${{ matrix.name }}-amd64-linux
 
       - name: Create Release and Upload Release Asset
         uses: softprops/action-gh-release@v1
@@ -54,7 +54,7 @@ jobs:
           draft: false
           prerelease: false
           files: |
-            owDBserver-${{ github.ref }}-${{ matrix.name }}-amd64-linux
-            owDBclient-${{ github.ref }}-${{ matrix.name }}-amd64-linux
+            owDBserver-${{ github.ref_name }}-${{ matrix.name }}-amd64-linux
+            owDBclient-${{ github.ref_name }}-${{ matrix.name }}-amd64-linux
 
 
