@@ -1,0 +1,102 @@
+name: Testing code building All system
+
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # ==================== Linux / amd64 ====================
+          - { os: ubuntu-latest,    name: linux-amd64-gcc,       compiler: g++,    arch: amd64 }
+          - { os: ubuntu-latest,    name: linux-amd64-clang,     compiler: clang++, arch: amd64 }
+
+          # ==================== Linux / i686 ====================
+          - { os: ubuntu-latest,    name: linux-i686-gcc,        compiler: g++,    arch: i686,  cxxflags: "-m32" }
+          - { os: ubuntu-latest,    name: linux-i686-clang,      compiler: clang++, arch: i686,  cxxflags: "-m32" }
+
+          # ==================== Linux / arm64（原生 runner） ====================
+          - { os: ubuntu-24.04-arm, name: linux-arm64-gcc,       compiler: g++,    arch: arm64 }
+          - { os: ubuntu-24.04-arm, name: linux-arm64-clang,     compiler: clang++, arch: arm64 }
+
+          # ==================== Linux / arm-v7a（交叉） ====================
+          - { os: ubuntu-latest,    name: linux-armv7a-gcc,      compiler: arm-linux-gnueabihf-g++, arch: arm-v7a, cross: true }
+          - { os: ubuntu-latest,    name: linux-armv7a-clang,    compiler: clang++, arch: arm-v7a, cross: true,
+              cxxflags: "--target=arm-linux-gnueabihf" }
+
+          # ==================== Linux / arm-v8a（交叉） ====================
+          - { os: ubuntu-latest,    name: linux-armv8a-gcc,      compiler: aarch64-linux-gnu-g++, arch: arm-v8a, cross: true }
+          - { os: ubuntu-latest,    name: linux-armv8a-clang,    compiler: clang++, arch: arm-v8a, cross: true,
+              cxxflags: "--target=aarch64-linux-gnu" }
+
+          # ==================== Windows / amd64 ====================
+          - { os: windows-latest,   name: windows-amd64-msvc,    compiler: msvc, arch: amd64, msvc-arch: x64 }
+          - { os: windows-latest,   name: windows-amd64-mingw,   compiler: g++,  arch: amd64, mingw-arch: x64 }
+
+          # ==================== Windows / i686 ====================
+          - { os: windows-latest,   name: windows-i686-msvc,     compiler: msvc, arch: i686,  msvc-arch: amd64_x86 }
+          - { os: windows-latest,   name: windows-i686-mingw,    compiler: g++,  arch: i686,  mingw-arch: x86 }
+
+          # ==================== Windows / arm64（MSVC 交叉） ====================
+          - { os: windows-latest,   name: windows-arm64-msvc,    compiler: msvc, arch: arm64, msvc-arch: amd64_arm64 }
+
+    steps:
+      # ------------------------------------------------------------------ #
+      - name: Pull repo
+        uses: actions/checkout@v4
+
+      # ------------------------------------------------------------------ #
+      - name: Build info (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          uname -a
+          ${{ matrix.compiler }} --version
+          cmake --version
+          ninja --version
+
+      - name: Build info (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          cmake --version
+          ninja --version
+
+      # ------------------------------------------------------------------ #
+      - name: 安装 Linux 交叉工具链
+        if: runner.os == 'Linux' && (matrix.arch == 'i686' || matrix.arch == 'arm-v7a' || matrix.arch == 'arm-v8a')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            gcc-multilib g++-multilib \
+            g++-arm-linux-gnueabihf \
+            g++-aarch64-linux-gnu
+
+      # ------------------------------------------------------------------ #
+      - name: 配置 MSVC 环境
+        if: matrix.compiler == 'msvc'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: ${{ matrix.msvc-arch }}
+
+      - name: 配置 MinGW
+        if: matrix.compiler == 'g++'
+        uses: egor-tensin/setup-mingw@v2
+        with:
+          platform: ${{ matrix.mingw-arch }}
+
+      # ------------------------------------------------------------------ #
+      - name: Build Project
+        uses: threeal/cmake-action@v2.1.0
+        with:
+          generator: Ninja
+          cxx-compiler: ${{ matrix.compiler == 'msvc' && 'cl' || matrix.compiler }}
+          build-dir: build_${{ matrix.name }}
+          options: |
+            ${{ matrix.cross && 'CMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY' || '' }}
+            ${{ matrix.cxxflags && format('CMAKE_CXX_FLAGS={0}', matrix.cxxflags) || '' }}
