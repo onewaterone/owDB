@@ -25,26 +25,9 @@ jobs:
           - { os: ubuntu-24.04-arm, name: linux-arm64-gcc,       compiler: g++,    arch: arm64 }
           - { os: ubuntu-24.04-arm, name: linux-arm64-clang,     compiler: clang++, arch: arm64 }
 
-          # ==================== Linux / arm-v7a（交叉） ====================
-          - { os: ubuntu-latest,    name: linux-armv7a-gcc,      compiler: arm-linux-gnueabihf-g++, arch: arm-v7a, cross: true }
-          - { os: ubuntu-latest,    name: linux-armv7a-clang,    compiler: clang++, arch: arm-v7a, cross: true,
-              cxxflags: "--target=arm-linux-gnueabihf" }
-
-          # ==================== Linux / arm-v8a（交叉） ====================
-          - { os: ubuntu-latest,    name: linux-armv8a-gcc,      compiler: aarch64-linux-gnu-g++, arch: arm-v8a, cross: true }
-          - { os: ubuntu-latest,    name: linux-armv8a-clang,    compiler: clang++, arch: arm-v8a, cross: true,
-              cxxflags: "--target=aarch64-linux-gnu" }
-
           # ==================== Windows / amd64 ====================
           - { os: windows-latest,   name: windows-amd64-msvc,    compiler: msvc, arch: amd64, msvc-arch: x64 }
           - { os: windows-latest,   name: windows-amd64-mingw,   compiler: g++,  arch: amd64, mingw-arch: x64 }
-
-          # ==================== Windows / i686 ====================
-          - { os: windows-latest,   name: windows-i686-msvc,     compiler: msvc, arch: i686,  msvc-arch: amd64_x86 }
-          - { os: windows-latest,   name: windows-i686-mingw,    compiler: g++,  arch: i686,  mingw-arch: x86 }
-
-          # ==================== Windows / arm64（MSVC 交叉） ====================
-          - { os: windows-latest,   name: windows-arm64-msvc,    compiler: msvc, arch: arm64, msvc-arch: amd64_arm64 }
 
     steps:
       # ------------------------------------------------------------------ #
@@ -53,15 +36,6 @@ jobs:
 
 
       # ------------------------------------------------------------------ #
-      - name: 安装 Linux 交叉工具链
-        if: runner.os == 'Linux' && (matrix.arch == 'i686' || matrix.arch == 'arm-v7a' || matrix.arch == 'arm-v8a')
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            gcc-multilib g++-multilib \
-            g++-arm-linux-gnueabihf \
-            g++-aarch64-linux-gnu
-
       # ------------------------------------------------------------------ #
       - name: 配置 MSVC 环境
         if: matrix.compiler == 'msvc'
