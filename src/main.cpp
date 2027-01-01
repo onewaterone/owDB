@@ -17,8 +17,10 @@ int main(){
         bool ok=true;
         try {createDatabase(name);}catch (ExisitDatabase()){ok=false;}
         if (ok) {
+            info("status:ok");
             res.set_content(R"({"status":"ok"})", "application/json");
         }else {
+            warn("status:failed");
             res.set_content(R"({"status":"failed"})", "application/json");
         }
     });
