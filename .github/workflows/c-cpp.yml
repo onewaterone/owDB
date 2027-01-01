@@ -1,42 +1,88 @@
-name: Testing code building
+name: Build code building All system Pubish Release
+
+permissions:
+  contents: write
 
 on:
   push:
-    branches: [ "master" ]
-  pull_request:
-    branches: [ "master" ]
+    tags:
+      - "v*"
 
 jobs:
   build:
-
-    runs-on: ubuntu-latest
-
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - compiler: g++
-            name: gnu
-          - compiler: clang++
-            name: llvm
+          # ==================== Linux / amd64 ====================
+          - { os: ubuntu-latest,    name: linux-amd64-gcc,       compiler: g++,    arch: amd64 }
+          - { os: ubuntu-latest,    name: linux-amd64-clang,     compiler: clang++, arch: amd64 }
+
+          # ==================== Linux / arm64（原生 runner） ====================
+          - { os: ubuntu-24.04-arm, name: linux-arm64-gcc,       compiler: g++,    arch: arm64 }
+          - { os: ubuntu-24.04-arm, name: linux-arm64-clang,     compiler: clang++, arch: arm64 }
+
+          # ==================== Windows / amd64 ====================
+          - { os: windows-latest,   name: windows-amd64-msvc,    compiler: msvc, arch: amd64, msvc-arch: x64 }
 
     steps:
-    - name: Ubuntu latest build info
-      run: |
-        uname -a
-         ${{ matrix.compiler }} --version
-        cmake --version
-        ninja --version
+      # ------------------------------------------------------------------ #
+      - name: Pull repo
+        uses: actions/checkout@v4
 
 
-    - name: Pull repo
-      uses: actions/checkout@v4
+      # ------------------------------------------------------------------ #
+      # ------------------------------------------------------------------ #
+      - name: 配置 MSVC 环境
+        if: matrix.compiler == 'msvc'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: ${{ matrix.msvc-arch }}
 
-    - name: Build Project
-      uses: threeal/cmake-action@v2.1.0
-      with:
-        generator: Ninja
-        cxx-compiler:  ${{ matrix.compiler }}
-        build-dir: build_${{ matrix.name }}
+      # ------------------------------------------------------------------ #
+      - name: Build info (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          uname -a
+          ${{ matrix.compiler }} --version
+          cmake --version
+          ninja --version
+
+      - name: Build info (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          cmake --version
+          ninja --version
+
+      - name: Build Project
+        uses: threeal/cmake-action@v2.1.0
+        with:
+          generator: Ninja
+          cxx-compiler: ${{ matrix.compiler == 'msvc' && 'cl' || matrix.compiler }}
+          build-dir: build_${{ matrix.name }}
+
+      - name: Make Release
+        run: |
+          ls
+          cd build_${{ matrix.name }}/build
+          ls
+          mv owDBServer ../../owDBserver-${{ github.ref_name }}-${{ matrix.name }}
+          mv owDBClient ../../owDBclient-${{ github.ref_name }}-${{ matrix.name }}
+
+
+      - name: Create Release and Upload Release Asset
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Pre-Release ${{ github.ref_name }}
+          body: TODO New Release.
+          draft: false
+          prerelease: true
+          files: |
+            owDBserver-${{ github.ref_name }}-${{ matrix.name }}-${{ matrix.name }}
+            owDBclient-${{ github.ref_name }}-${{ matrix.name }}-${{ matrix.name }}
+
 
 
