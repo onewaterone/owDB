@@ -51,21 +51,6 @@ jobs:
       - name: Pull repo
         uses: actions/checkout@v4
 
-      # ------------------------------------------------------------------ #
-      - name: Build info (Linux)
-        if: runner.os == 'Linux'
-        run: |
-          uname -a
-          ${{ matrix.compiler }} --version
-          cmake --version
-          ninja --version
-
-      - name: Build info (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          cmake --version
-          ninja --version
 
       # ------------------------------------------------------------------ #
       - name: 安装 Linux 交叉工具链
@@ -91,6 +76,21 @@ jobs:
           platform: ${{ matrix.mingw-arch }}
 
       # ------------------------------------------------------------------ #
+      - name: Build info (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          uname -a
+          ${{ matrix.compiler }} --version
+          cmake --version
+          ninja --version
+
+      - name: Build info (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          cmake --version
+          ninja --version
+
       - name: Build Project
         uses: threeal/cmake-action@v2.1.0
         with:
