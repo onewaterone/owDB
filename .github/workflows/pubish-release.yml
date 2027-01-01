@@ -1,0 +1,60 @@
+name: Project Release Building
+
+on:
+  push:
+    tags:
+      - "*v"
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - compiler: g++
+            name: gnu
+          - compiler: clang++
+            name: llvm
+
+    steps:
+      - name: Ubuntu latest build info
+        run: |
+          uname -a
+           ${{ matrix.compiler }} --version
+          cmake --version
+          ninja --version
+
+
+      - name: Pull repo
+        uses: actions/checkout@v4
+
+      - name: Build Project
+        uses: threeal/cmake-action@v2.1.0
+        with:
+          generator: Ninja
+          cxx-compiler:  ${{ matrix.compiler }}
+          build-dir: build_${{ matrix.name }}
+      - name: Make Release
+        run: |
+          ls
+          cd build_${{ matrix.name }}/build
+          ls
+          mv owDBServer owDBserver-${{ github.ref }}-${{ matrix.name }}-amd64-linux
+          mv owDBClient owDBclient-${{ github.ref }}-${{ matrix.name }}-amd64-linux
+
+      - name: Create Release and Upload Release Asset
+        uses: softprops/action-gh-release@v1
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          tag_name: ${{ github.ref }}
+          name: Release ${{ github.ref }}
+          body: TODO New Release.
+          draft: false
+          prerelease: false
+          files: |
+            owDBserver-${{ github.ref }}-${{ matrix.name }}-amd64-linux
+            owDBclient-${{ github.ref }}-${{ matrix.name }}-amd64-linux
+
+

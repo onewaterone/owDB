@@ -1,4 +1,4 @@
-name: C/C++ CI
+name: Testing code building
 
 on:
   push:
@@ -39,9 +39,4 @@ jobs:
         cxx-compiler:  ${{ matrix.compiler }}
         build-dir: build_${{ matrix.name }}
 
-    - name: Test Project
-      run: |
-        ls
-        cd build_${{ matrix.name }}/build
-        ls
-        ./owDB
+
