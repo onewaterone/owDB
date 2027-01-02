@@ -1,7 +1,10 @@
 cmake_minimum_required(VERSION 3.28)
+message("Set Cmake C++ default use gnu c++ compiler(g++)")
 set(CMAKE_CXX_COMPILER "g++" CACHE STRING "C++ compiler")
-project(owDBServer VERSION 2026.12.1.26 LANGUAGES CXX)
-project(owDBClient VERSION 2026.12.1.1 LANGUAGES CXX)
+project(owDBServer VERSION 2027.1.1.2.8 LANGUAGES CXX)
+project(owDBClient VERSION 2027.1.1.2.8 LANGUAGES CXX)
+message("Server version 2027.1.1.2.8")
+message("Client version 2027.1.1.2.8")
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/build)
 set(SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -17,10 +20,10 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 
 add_executable(owDBServer
-        ${SOURCE_DIR}/main.cpp
+        ${SOURCE_DIR}/server.cpp
 )
 add_executable(owDBClient
-        ${SOURCE_DIR}/src_Client/main.cpp
+        ${SOURCE_DIR}/client.cpp
 )
 
 if(WIN32)

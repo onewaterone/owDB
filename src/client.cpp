@@ -1,8 +1,8 @@
 //
 // Created by Admin on 2027/1/1.
 //
-#include "../lib/httplib.h"
-#include "../lib/json.hpp"
+#include "lib/httplib.h"
+#include "lib/json.hpp"
 #include <iostream>
 #include <string>
 
